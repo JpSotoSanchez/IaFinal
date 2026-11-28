@@ -109,7 +109,8 @@ namespace LethalFactory.Player
 
         private void Update()
         {
-            HandleCursorLock();
+            if (Time.timeScale == 0f) return;
+
             HandleMouseLook();
             HandleMovement();
             HandleFlashlightToggle();
