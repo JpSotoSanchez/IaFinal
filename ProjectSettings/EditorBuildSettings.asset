@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 034ee40dcde7f32449589bc7d739fca9
+  - enabled: 1
     path: Assets/Scenes/AbandonedFactory.unity
     guid: ebffec8ee8548494cb8bc27f9c74ebbc
   - enabled: 1
