@@ -1,39 +1,38 @@
 using UnityEngine;
+using UnityEngine.AI;
 
-// Estado compartido: el enemigo se queda quieto unos segundos (aturdidor del jugador)
-// y después regresa a su estado por defecto (controller.CreateDefaultState()).
+// Se queda quieto un tiempo y regresa a su estado inicial.
 public class Stunned : State
 {
     float duration;
-    float timer;
+    float timer = 0;
 
-    public Stunned(EnemyController _controller, float _duration) : base(_controller)
+    public Stunned(GameObject _npc, NavMeshAgent _agent, Animator _animator, Transform _player, float _duration)
+        : base(_npc, _agent, _animator, _player)
     {
-        name = COMMON.STUNNED;
+        name = STATE.STUNNED;
         duration = _duration;
     }
 
     public override void Enter()
     {
         // animator.SetTrigger("isStunned");
-        timer = 0f;
         agent.isStopped = true;
+        agent.velocity = Vector3.zero;
         base.Enter();
     }
-
     public override void Exit()
     {
         // animator.ResetTrigger("isStunned");
-        agent.isStopped = false;
         base.Exit();
     }
-
     public override void Update()
     {
         timer += Time.deltaTime;
         if (timer >= duration)
         {
-            ChangeState(controller.CreateDefaultState());
+            nextState = enemy.GetInitialState();
+            stage = EVENT.EXIT;
         }
     }
 }

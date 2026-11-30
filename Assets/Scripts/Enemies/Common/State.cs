@@ -1,42 +1,41 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Clase base de todos los estados de todos los enemigos.
-// Mismo patrón de clase: cada estado pasa por ENTER -> UPDATE -> EXIT y Process()
-// regresa el siguiente estado. Para cambiar de estado se asigna nextState y stage = EXIT
-// (o se usa ChangeState(), que hace exactamente eso).
-public abstract class State
+// Clase base de todos los estados. Aquí van los sensores que comparten los enemigos.
+public class State
 {
+    // Cuando hagamos otro enemigo agregamos aquí sus estados
+    public enum STATE
+    {
+        PATROL, STUNNED,                        // los usan todos
+        HUNTING, RETREATING, ENRAGED, ATTACK,   // Enemigo 1 (ATTACK lo usan varios)
+        CHASING, FROZEN, RESTING,               // Enemigo 2 (CHASING lo usan varios)
+        SUSPICIOUS,                             // Enemigo 3
+        SCANNING, SHOOTING, RELOADING,          // Enemigo 4
+        INVESTIGATING                           // Enemigo 5
+    };
     public enum EVENT
     {
         ENTER, UPDATE, EXIT
     };
-
-    // Estados que comparten todos los enemigos. Cada enemigo tiene además su propio enum STATE.
-    public enum COMMON
-    {
-        PATROL, STUNNED
-    };
-
-    public System.Enum name;          // COMMON.X o <Enemigo>Controller.STATE.X
+    public STATE name;
     protected EVENT stage;
-    protected State nextState;
-
-    protected EnemyController controller;
     protected GameObject npc;
     protected NavMeshAgent agent;
-    protected Animator animator;      // puede ser null mientras no haya modelo con Animator
+    protected Animator animator;        // es null en las cápsulas
     protected Transform player;
-    protected IPlayer playerInfo;     // puede ser null si el jugador no implementa IPlayer
+    protected State nextState;
+    protected EnemyController enemy;    // valores del Inspector
+    protected IPlayer playerInfo;       // ojos, muerte y daño del jugador
 
-    public State(EnemyController _controller)
+    public State(GameObject _npc, NavMeshAgent _agent, Animator _animator, Transform _player)
     {
-        controller = _controller;
-        npc = _controller.gameObject;
-        agent = _controller.Agent;
-        animator = _controller.Animator;
-        player = _controller.Player;
-        playerInfo = _controller.PlayerInfo;
+        npc = _npc;
+        agent = _agent;
+        animator = _animator;
+        player = _player;
+        enemy = npc.GetComponent<EnemyController>();
+        playerInfo = player.GetComponent<IPlayer>();
         stage = EVENT.ENTER;
     }
 
@@ -56,100 +55,87 @@ public abstract class State
         return this;
     }
 
-    protected void ChangeState(State next)
-    {
-        nextState = next;
-        stage = EVENT.EXIT;
-    }
+    // ---------- Sensores ----------
 
-    // ------------------------------------------------------------------
-    // Sensores (los valores salen del controller, configurables en el Inspector)
-    // ------------------------------------------------------------------
-
-    protected Vector3 EyePosition => npc.transform.position + Vector3.up * controller.eyeHeight;
-
-    protected Vector3 PlayerEyePosition
-    {
-        get
-        {
-            if (playerInfo != null && playerInfo.Eyes != null) return playerInfo.Eyes.position;
-            return player.position + Vector3.up * 0.6f;
-        }
-    }
-
-    protected bool PlayerAvailable => player != null && (playerInfo == null || !playerInfo.IsDead);
-
-    public float distanceToPlayer()
-    {
-        if (player == null) return Mathf.Infinity;
-        return Vector3.Distance(npc.transform.position, player.position);
-    }
-
-    // Cono de visión + raycast para que no vea a través de las paredes.
+    // Distancia + ángulo + que no haya pared. Guarda la última posición donde lo vio.
     public bool canSeePlayer()
     {
-        return canSeePlayer(controller.visionDistance, controller.visionAngle);
-    }
+        if (playerInfo.IsDead) return false;
 
-    public bool canSeePlayer(float distance, float angle)
-    {
-        if (!PlayerAvailable) return false;
+        Vector3 direccion = player.position - npc.transform.position;
+        direccion.y = 0;
+        float angle = Vector3.Angle(npc.transform.forward, direccion);
 
-        Vector3 direccion = PlayerEyePosition - EyePosition;
-        if (direccion.magnitude > distance) return false;
-
-        Vector3 plana = direccion;
-        plana.y = 0;
-        if (Vector3.Angle(npc.transform.forward, plana) > angle) return false;
-
-        return hasLineOfSight();
-    }
-
-    // ¿Hay algo entre los ojos del enemigo y el jugador?
-    public bool hasLineOfSight()
-    {
-        if (!PlayerAvailable) return false;
-
-        Vector3 origen = EyePosition;
-        Vector3 direccion = PlayerEyePosition - origen;
-        if (Physics.Raycast(origen, direccion.normalized, out RaycastHit hit, direccion.magnitude,
-                            controller.visionMask, QueryTriggerInteraction.Ignore))
+        if (direccion.magnitude < enemy.visionDistance && angle <= enemy.visionAngle && hasLineOfSight())
         {
-            return hit.transform.root == player.root;
+            enemy.lastKnownPosition = player.position;
+            return true;
         }
-        return true;
+        return false;
     }
 
     public bool canAttackPlayer()
     {
-        return PlayerAvailable && distanceToPlayer() < controller.attackDistance;
+        return isPlayerClose(enemy.attackDistance) && hasLineOfSight();
     }
 
     public bool isPlayerClose(float distancia)
     {
-        return PlayerAvailable && distanceToPlayer() < distancia;
+        Vector3 direccion = player.position - npc.transform.position;
+        return !playerInfo.IsDead && direccion.magnitude < distancia;
     }
 
-    // ¿El jugador está mirando a este enemigo? (Coil-Head y Bracken)
-    public bool isPlayerLookingAtMe(float maxAngle)
+    // ¿El jugador está viendo a este enemigo? Basta con que vea su cabeza o su cuerpo.
+    public bool isPlayerLookingAtMe()
     {
-        if (!PlayerAvailable || playerInfo == null) return false;
-        return playerInfo.IsLookingAt(npc.transform, maxAngle);
+        enemy.playerIsLooking = !playerInfo.IsDead
+            && (playerSeesPoint(enemy.EyePosition) || playerSeesPoint(enemy.BodyPosition));
+        return enemy.playerIsLooking;
     }
 
-    // ¿El enemigo escuchó algo? (solo enemigos con canHear = true, p. ej. Eyeless Dog)
-    public bool heardNoise(out Vector3 posicion)
+    bool playerSeesPoint(Vector3 punto)
     {
-        return controller.TryConsumeNoise(out posicion);
+        Vector3 direccion = punto - playerInfo.Eyes.position;
+        float angle = Vector3.Angle(playerInfo.Eyes.forward, direccion);
+        return direccion.magnitude < enemy.playerLookDistance
+            && angle <= enemy.playerLookAngle
+            && hasLineOfSight(punto);
     }
 
-    // Gira al npc hacia un punto en el plano horizontal.
-    protected void LookAt(Vector3 punto, float rotationSpeed)
+    // Rayo de los ojos del enemigo a los del jugador. Ignora los colliders de ellos dos,
+    // si toca cualquier otra cosa es que hay algo tapando.
+    public bool hasLineOfSight()
     {
-        Vector3 direccion = punto - npc.transform.position;
+        return hasLineOfSight(enemy.EyePosition);
+    }
+
+    bool hasLineOfSight(Vector3 origen)
+    {
+        Vector3 direccion = playerInfo.Eyes.position - origen;
+        RaycastHit[] hits = Physics.RaycastAll(origen, direccion.normalized, direccion.magnitude,
+                                               enemy.visionMask, QueryTriggerInteraction.Ignore);
+        foreach (RaycastHit hit in hits)
+        {
+            bool esEnemigo = hit.transform.IsChildOf(npc.transform);
+            bool esJugador = hit.transform.IsChildOf(player);
+            if (!esEnemigo && !esJugador) return false;
+        }
+        return true;
+    }
+
+    // ---------- Movimiento ----------
+
+    protected void LookAtPlayer(float rotationSpeed)
+    {
+        Vector3 direccion = player.position - npc.transform.position;
         direccion.y = 0;
-        if (direccion.sqrMagnitude < 0.0001f) return;
+        if (direccion == Vector3.zero) return;
         npc.transform.rotation = Quaternion.Slerp(npc.transform.rotation,
             Quaternion.LookRotation(direccion), Time.deltaTime * rotationSpeed);
+    }
+
+    protected bool hasArrived()
+    {
+        return !agent.pathPending && agent.remainingDistance < 1;
     }
 }

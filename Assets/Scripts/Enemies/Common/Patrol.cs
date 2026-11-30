@@ -1,69 +1,56 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Patrulla compartida: recorre los waypoints del controller en orden (en loop).
-// Si el enemigo no tiene waypoints, deambula a puntos aleatorios del NavMesh.
-// Cada enemigo hereda de aquí (BrackenPatrol, ThumperPatrol...) y agrega SUS transiciones
-// en Update() después de llamar base.Update().
+// Patrulla que usan todos. Cada enemigo hereda de aquí y agrega cuándo deja de patrullar.
 public class Patrol : State
 {
-    int currentWaypointIndex = -1;
-
-    public Patrol(EnemyController _controller) : base(_controller)
+    public Patrol(GameObject _npc, NavMeshAgent _agent, Animator _animator, Transform _player)
+        : base(_npc, _agent, _animator, _player)
     {
-        name = COMMON.PATROL;
+        name = STATE.PATROL;
     }
 
     public override void Enter()
     {
         // animator.SetTrigger("isWalking");
+        agent.speed = enemy.patrolSpeed;
         agent.isStopped = false;
-        agent.speed = controller.patrolSpeed;
-        GoToNextPoint();   // se pone destino desde el inicio (antes se saltaba el waypoint 0)
+        enemy.alerted = false;   // olvida rugidos viejos
+        GoToCheckpoint();
         base.Enter();
     }
-
     public override void Exit()
     {
         // animator.ResetTrigger("isWalking");
         base.Exit();
     }
-
     public override void Update()
     {
-        if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.5f)
+        if (enemy.alerted)
         {
-            GoToNextPoint();
+            enemy.alerted = false;
+            agent.SetDestination(enemy.lastKnownPosition);
+        }
+        else if (hasArrived())
+        {
+            if (enemy.checkpoints.Length > 0)
+                enemy.currentCheckpointIndex = (enemy.currentCheckpointIndex + 1) % enemy.checkpoints.Length;
+            GoToCheckpoint();
         }
     }
 
-    protected void GoToNextPoint()
+    void GoToCheckpoint()
     {
-        Transform[] waypoints = controller.waypoints;
-        if (waypoints != null && waypoints.Length > 0)
+        if (enemy.checkpoints.Length > 0)
         {
-            currentWaypointIndex = (currentWaypointIndex + 1) % waypoints.Length;
-            if (waypoints[currentWaypointIndex] != null)
-                agent.SetDestination(waypoints[currentWaypointIndex].position);
+            agent.SetDestination(enemy.checkpoints[enemy.currentCheckpointIndex].position);
+            return;
         }
-        else if (RandomNavMeshPoint(npc.transform.position, controller.wanderRadius, out Vector3 punto))
-        {
-            agent.SetDestination(punto);
-        }
-    }
 
-    public static bool RandomNavMeshPoint(Vector3 centro, float radio, out Vector3 resultado)
-    {
-        for (int i = 0; i < 10; i++)
-        {
-            Vector3 candidato = centro + Random.insideUnitSphere * radio;
-            if (NavMesh.SamplePosition(candidato, out NavMeshHit hit, 2f, NavMesh.AllAreas))
-            {
-                resultado = hit.position;
-                return true;
-            }
-        }
-        resultado = centro;
-        return false;
+        // Sin checkpoints: un punto aleatorio del NavMesh
+        Vector2 random = Random.insideUnitCircle * enemy.patrolRadius;
+        Vector3 punto = npc.transform.position + new Vector3(random.x, 0, random.y);
+        if (NavMesh.SamplePosition(punto, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+            agent.SetDestination(hit.position);
     }
 }
