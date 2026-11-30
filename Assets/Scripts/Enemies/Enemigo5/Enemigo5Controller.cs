@@ -37,6 +37,12 @@ public class Enemigo5Controller : EnemyController
         return new Enemigo5Patrol(this.gameObject, agent, animator, player);
     }
 
+    protected override void Update()
+    {
+        base.Update();
+        if (animator != null) animator.SetFloat("Speed", IsDead ? 0 : agent.velocity.magnitude);
+    }
+
     // Deja lista la cápsula al agregar el script en el editor
     void Reset()
     {

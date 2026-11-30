@@ -87,7 +87,8 @@ namespace LethalFactory.EditorTools
                 }
 
                 clip.name = cleanName;
-                bool shouldLoop = !cleanName.ToLowerInvariant().Contains("howl");
+                string lower = cleanName.ToLowerInvariant();
+                bool shouldLoop = !(lower.Contains("howl") || lower.Contains("scare") || lower.Contains("roar"));
                 clip.loopTime = shouldLoop;
                 clip.loopPose = shouldLoop;
                 clip.keepOriginalOrientation = true;

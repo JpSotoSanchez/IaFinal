@@ -22,8 +22,11 @@ public class Enemigo5Chasing : State
 
     public override void Enter()
     {
-        // animator.SetTrigger("isRunning");
-        // if (roaring) animator.SetTrigger("isRoaring");
+        if (animator != null)
+        {
+            animator.SetBool("IsChasing", true);
+            if (roaring) animator.SetTrigger("isRoaring");
+        }
         enemigo.currentSpeed = enemigo.startSpeed;
         lastPosition = npc.transform.position;
 
@@ -38,7 +41,11 @@ public class Enemigo5Chasing : State
     }
     public override void Exit()
     {
-        // animator.ResetTrigger("isRunning");
+        if (animator != null)
+        {
+            animator.ResetTrigger("isRoaring");
+            animator.SetBool("IsChasing", false);
+        }
         agent.updateRotation = true;
         agent.autoBraking = true;
         agent.acceleration = enemigo.normalAcceleration;

@@ -17,14 +17,14 @@ public class Enemigo4Shooting : State
 
     public override void Enter()
     {
-        // animator.SetTrigger("isShooting");
+        if (animator != null) animator.SetTrigger("Special");
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
         base.Enter();
     }
     public override void Exit()
     {
-        // animator.ResetTrigger("isShooting");
+        if (animator != null) animator.ResetTrigger("Special");
         base.Exit();
     }
     public override void Update()

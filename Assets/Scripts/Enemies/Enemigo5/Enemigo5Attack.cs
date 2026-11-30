@@ -17,7 +17,7 @@ public class Enemigo5Attack : State
 
     public override void Enter()
     {
-        // animator.SetTrigger("isAttacking");
+        if (animator != null) animator.SetTrigger("isAttacking");
         // No frena hasta dar el golpe: conserva la velocidad que traía en Chasing
         agent.autoBraking = false;
         agent.SetDestination(player.position);
@@ -25,7 +25,7 @@ public class Enemigo5Attack : State
     }
     public override void Exit()
     {
-        // animator.ResetTrigger("isAttacking");
+        if (animator != null) animator.ResetTrigger("isAttacking");
         agent.autoBraking = true;
         base.Exit();
     }

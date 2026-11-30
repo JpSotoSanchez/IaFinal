@@ -25,6 +25,12 @@ public class Enemigo2Controller : EnemyController
         return new Enemigo2Patrol(this.gameObject, agent, animator, player);
     }
 
+    protected override void Update()
+    {
+        base.Update();
+        if (animator != null) animator.SetFloat("Speed", IsDead ? 0 : agent.velocity.magnitude);
+    }
+
     // Unity llama a Reset al agregar el script en el editor: deja lista la cápsula
     void Reset()
     {

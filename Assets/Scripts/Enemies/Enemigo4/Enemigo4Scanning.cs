@@ -16,14 +16,14 @@ public class Enemigo4Scanning : State
 
     public override void Enter()
     {
-        // animator.SetTrigger("isScanning");
+        if (animator != null) animator.SetTrigger("isScanning");
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
         base.Enter();
     }
     public override void Exit()
     {
-        // animator.ResetTrigger("isScanning");
+        if (animator != null) animator.ResetTrigger("isScanning");
         base.Exit();
     }
     public override void Update()

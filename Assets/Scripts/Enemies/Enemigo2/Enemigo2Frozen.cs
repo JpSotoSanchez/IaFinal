@@ -15,7 +15,7 @@ public class Enemigo2Frozen : State
 
     public override void Enter()
     {
-        // animator.speed = 0;   // congela la animación en la pose en la que iba
+        if (animator != null) animator.speed = 0;   // congela la animación en la pose en la que iba
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
         agent.updateRotation = false;
@@ -23,7 +23,7 @@ public class Enemigo2Frozen : State
     }
     public override void Exit()
     {
-        // animator.speed = 1;
+        if (animator != null) animator.speed = 1;
         agent.updateRotation = true;
         base.Exit();
     }

@@ -61,6 +61,7 @@ public class Enemigo4Controller : EnemyController
         lastPlayerPosition = player.position;
 
         base.Update();
+        if (animator != null) animator.SetFloat("Speed", IsDead ? 0 : agent.velocity.magnitude);
     }
 
     // Deja lista la cápsula al agregar el script en el editor
