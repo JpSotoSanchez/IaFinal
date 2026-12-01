@@ -2,9 +2,6 @@ using UnityEngine;
 
 namespace LethalFactory.Environment
 {
-    /// <summary>
-    /// Subtle industrial fluorescent/sodium lamp flicker for eerie abandoned-factory ambiance.
-    /// </summary>
     [RequireComponent(typeof(Light))]
     public class FlickeringLight : MonoBehaviour
     {

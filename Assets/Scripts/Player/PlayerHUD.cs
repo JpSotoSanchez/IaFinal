@@ -31,6 +31,22 @@ namespace LethalFactory.Player {
             _character = GetComponent<PlayerCharacter>();
             _noise = GetComponent<PlayerNoise>();
             _tools = GetComponent<PlayerTools>();
+            SetupHealthFill();
+        }
+
+        // Image.fillAmount solo funciona si la imagen es tipo Filled Y tiene un Sprite.
+        // Sin sprite Unity dibuja el rectángulo completo y la barra nunca baja.
+        private void SetupHealthFill() {
+            if (healthFillImage == null) return;
+
+            if (healthFillImage.sprite == null) {
+                Texture2D tex = Texture2D.whiteTexture;
+                healthFillImage.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+            }
+
+            healthFillImage.type = Image.Type.Filled;
+            healthFillImage.fillMethod = Image.FillMethod.Horizontal;
+            healthFillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
         }
 
         private void Start() {

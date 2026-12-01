@@ -10,13 +10,6 @@ using UnityEngine.AI;
 
 namespace LethalFactory.EditorTools
 {
-    /// <summary>
-    /// Configures PolyHaven PBR materials, AnimatorControllers, standalone Prefabs,
-    /// and installs the 4 rigged horror enemies (Coil-Head, Eyeless-Dog, Nutcracker, Thumper)
-    /// cleanly onto Enemigo2..Enemigo5 in Assets/Scenes/SceneEnemies.unity.
-    /// Auto-runs once on first domain reload when the new prefabs do not exist yet,
-    /// and can be re-run anytime via Tools > LethalFactory > Install Enemies 2-5 into SceneEnemies.
-    /// </summary>
     [InitializeOnLoad]
     public static class EnemiesAssetInstaller
     {

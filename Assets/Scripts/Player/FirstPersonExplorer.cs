@@ -4,11 +4,6 @@ using UnityEngine.Rendering;
 
 namespace LethalFactory.Player
 {
-    /// <summary>
-    /// Minimal First-Person exploration controller for navigating the abandoned factory.
-    /// Uses Unity's New Input System (WASD / Arrows to walk, Left Shift to run, Mouse to look,
-    /// F to toggle suit flashlight, Esc to unlock cursor). Drives Player_Hazmat Idle/Walk/Run animations.
-    /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class FirstPersonExplorer : MonoBehaviour
     {

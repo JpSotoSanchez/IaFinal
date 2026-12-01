@@ -4,14 +4,8 @@ using UnityEngine;
 
 namespace LethalFactory.Collectibles
 {
-    /// <summary>
-    /// Objeto que el jugador recoge con solo tocarlo.
-    /// Necesita un Collider con "Is Trigger" activado.
-    /// Al recogerlo, PlayerHUD muestra "Recogiste {displayName}".
-    /// </summary>
     public class Collectible : MonoBehaviour
     {
-        /// <summary>Se lanza al recoger cualquier coleccionable (lo escucha PlayerHUD).</summary>
         public static event Action<Collectible> AnyCollected;
 
         [SerializeField] private string displayName = "Chatarra";

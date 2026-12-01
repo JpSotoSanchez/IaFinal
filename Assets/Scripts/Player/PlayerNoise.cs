@@ -2,11 +2,6 @@ using UnityEngine;
 
 namespace LethalFactory.Player
 {
-    /// <summary>
-    /// Ruido de pasos del jugador para los enemigos con oído (NoiseSystem).
-    /// Lee la velocidad real del CharacterController que mueve el FirstPersonExplorer,
-    /// así no depende de qué teclas use el Explorer.
-    /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerNoise : MonoBehaviour
     {
@@ -64,7 +59,6 @@ namespace LethalFactory.Player
             }
         }
 
-        /// <summary>Emite un ruido en la posición del jugador (lo usan también las herramientas).</summary>
         public void EmitNoise(float radius)
         {
             NoiseSystem.Emit(transform.position, radius);

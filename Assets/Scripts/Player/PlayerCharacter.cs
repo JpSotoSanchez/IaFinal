@@ -4,14 +4,6 @@ using UnityEngine.InputSystem;
 
 namespace LethalFactory.Player
 {
-    /// <summary>
-    /// Convierte al FirstPersonExplorer en el jugador "real" que entienden los enemigos:
-    /// implementa IPlayer (vida, muerte, si se mueve, si mira algo) y avisa por eventos
-    /// cuando recibe daño o muere, para que un GameManager / HUD pueda reaccionar.
-    ///
-    /// No modifica al FirstPersonExplorer: solo lo lee y lo apaga cuando el jugador muere.
-    /// Al agregar este componente se agregan solos PlayerNoise y PlayerTools.
-    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(FirstPersonExplorer), typeof(PlayerNoise), typeof(PlayerTools))]
     public class PlayerCharacter : MonoBehaviour, IPlayer
@@ -34,9 +26,7 @@ namespace LethalFactory.Player
         [Header("Muerte")]
         [SerializeField] private bool unlockCursorOnDeath = true;
 
-        /// <summary>(vida actual, vida máxima)</summary>
         public event Action<int, int> HealthChanged;
-        /// <summary>Cantidad de daño recibido.</summary>
         public event Action<int> Damaged;
         public event Action Died;
 
@@ -165,6 +155,28 @@ namespace LethalFactory.Player
 
             Debug.Log("[PlayerCharacter] El jugador murió", this);
             Died?.Invoke();
+        }
+
+        // Activa / desactiva los controles del jugador (pausa, fin de partida).
+        // Si el jugador está muerto no se vuelven a activar.
+        public void SetControlsEnabled(bool enabled)
+        {
+            if (enabled && IsDead) return;
+
+            _explorer.enabled = enabled;
+            _noise.enabled = enabled;
+            _tools.enabled = enabled;
+
+            if (!enabled)
+            {
+                IsMoving = false;
+                IsLookingAround = false;
+                if (_animator != null)
+                {
+                    _animator.SetFloat(SpeedHash, 0f);
+                    _animator.SetBool(IsRunningHash, false);
+                }
+            }
         }
 
         // ------------------------------------------------------------------

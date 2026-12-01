@@ -5,7 +5,7 @@ public class MainMenuCanvasFunctions : MonoBehaviour {
     [SerializeField] private CanvasGroup tutorialPanel;
     [SerializeField] private CanvasGroup creditsPanel;
 
-    [SerializeField] private string gameSceneName = "AbandonedFactory";
+    [SerializeField] private string gameSceneName = "SceneEnemies";
     [SerializeField] private float fadeTime = 0.2f;
 
     private void Start() {

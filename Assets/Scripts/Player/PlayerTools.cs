@@ -4,13 +4,6 @@ using UnityEngine.InputSystem;
 
 namespace LethalFactory.Player
 {
-    /// <summary>
-    /// Herramientas del jugador contra los enemigos:
-    ///   Clic izq. = pala (daño a corta distancia)
-    ///   Clic der. = aturdidor (stun a distancia)
-    ///   Q         = tirar un objeto (ruido fuerte para distraer)
-    /// La F se queda para la linterna del FirstPersonExplorer.
-    /// </summary>
     public class PlayerTools : MonoBehaviour
     {
         [Header("Referencias")]
@@ -32,7 +25,6 @@ namespace LethalFactory.Player
         [SerializeField] private float dropNoiseRadius = 20f;
         [SerializeField] private float dropCooldown = 1f;
 
-        /// <summary>Mensajes cortos para el HUD ("Golpeaste a X", "Aturdidor recargando"...).</summary>
         public event Action<string> Feedback;
 
         private PlayerNoise _noise;

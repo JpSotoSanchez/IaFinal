@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace LethalFactory.EditorTools
 {
-    /// <summary>
-    /// Automatically configures Texture maps (Normal/MaskMap) and Blender FBX imports
-    /// (Rig, Looping Animation Clips, Lightmap UVs) for the Abandoned Factory assets.
-    /// </summary>
     public class FactoryAssetPostprocessor : AssetPostprocessor
     {
         private void OnPreprocessTexture()

@@ -14,12 +14,6 @@ using UnityEngine.SceneManagement;
 
 namespace LethalFactory.EditorTools
 {
-    /// <summary>
-    /// End-to-end automated Unity 6 URP builder for the Abandoned Factory scene,
-    /// PBR materials, Character AnimatorControllers, Prefabs, Lighting, Fog, and Post-Processing.
-    /// Automatically builds once on first import if AbandonedFactory.unity does not exist yet,
-    /// and can be re-run anytime via Tools > LethalFactory > Build Abandoned Factory Scene.
-    /// </summary>
     [InitializeOnLoad]
     public static class AbandonedFactorySceneBuilder
     {
