@@ -46,6 +46,7 @@ public class Enemigo3Controller : EnemyController
         noiseLevel = Mathf.Max(0, noiseLevel - noiseCooldown * Time.deltaTime);
         noisePriority = Mathf.Max(0, noisePriority - priorityCooldown * Time.deltaTime);
         base.Update();
+        if (animator != null) animator.SetFloat("Speed", IsDead ? 0 : agent.velocity.magnitude);
     }
 
     // Todos los ruidos suben el nivel, pero solo va al que tenga más prioridad

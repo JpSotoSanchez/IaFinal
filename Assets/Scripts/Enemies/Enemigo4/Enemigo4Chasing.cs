@@ -16,7 +16,7 @@ public class Enemigo4Chasing : State
 
     public override void Enter()
     {
-        // animator.SetTrigger("isRunning");
+        if (animator != null) animator.SetBool("IsChasing", true);
         agent.speed = enemigo.chaseSpeed;
         agent.isStopped = false;
         agent.SetDestination(enemigo.lastKnownPosition);
@@ -24,7 +24,7 @@ public class Enemigo4Chasing : State
     }
     public override void Exit()
     {
-        // animator.ResetTrigger("isRunning");
+        if (animator != null) animator.SetBool("IsChasing", false);
         base.Exit();
     }
     public override void Update()

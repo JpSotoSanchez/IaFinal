@@ -17,9 +17,12 @@ public class Enemigo3Chasing : State
 
     public override void Enter()
     {
-        // animator.SetTrigger("isRunning");
         roaring = enemigo.Roar();
-        // if (roaring) animator.SetTrigger("isRoaring");
+        if (animator != null)
+        {
+            animator.SetBool("IsChasing", true);
+            if (roaring) animator.SetTrigger("isRoaring");
+        }
         agent.isStopped = roaring;
         if (roaring) agent.velocity = Vector3.zero;
         agent.speed = enemigo.chaseSpeed;
@@ -28,7 +31,11 @@ public class Enemigo3Chasing : State
     }
     public override void Exit()
     {
-        // animator.ResetTrigger("isRunning");
+        if (animator != null)
+        {
+            animator.ResetTrigger("isRoaring");
+            animator.SetBool("IsChasing", false);
+        }
         base.Exit();
     }
     public override void Update()

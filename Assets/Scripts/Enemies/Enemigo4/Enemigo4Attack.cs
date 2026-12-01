@@ -17,14 +17,14 @@ public class Enemigo4Attack : State
 
     public override void Enter()
     {
-        // animator.SetTrigger("isAttacking");
+        if (animator != null) animator.SetTrigger("isAttacking");
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
         base.Enter();
     }
     public override void Exit()
     {
-        // animator.ResetTrigger("isAttacking");
+        if (animator != null) animator.ResetTrigger("isAttacking");
         base.Exit();
     }
     public override void Update()
