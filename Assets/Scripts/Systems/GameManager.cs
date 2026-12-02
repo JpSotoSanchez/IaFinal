@@ -1,3 +1,4 @@
+using LethalFactory.Audio;
 using LethalFactory.Collectibles;
 using LethalFactory.Player;
 using UnityEngine;
@@ -17,6 +18,10 @@ namespace LethalFactory
 
         [Header("Escenas")]
         [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+        [Header("Sonidos (categoría Efectos)")]
+        [SerializeField] private AudioClip loseSound;
+        [SerializeField, Range(0f, 1f)] private float loseVolume = 1f;
 
         private int _totalCollectibles;
         private int _collected;
@@ -85,7 +90,27 @@ namespace LethalFactory
 
         private void Win() => EndGame(winCanvas, "Ganaste");
 
-        private void Lose() => EndGame(loseCanvas, "Perdiste");
+        private void Lose()
+        {
+            if (_gameOver) return;
+            EndGame(loseCanvas, "Perdiste");
+            Play2D(loseSound, loseVolume);
+        }
+
+        // Sonido 2D (igual en ambos oídos, sin importar dónde esté la cámara).
+        // ignoreListenerPause: se sigue oyendo aunque algo pause el audio del juego.
+        private void Play2D(AudioClip clip, float volume)
+        {
+            if (clip == null) return;
+
+            AudioSource source = GetComponent<AudioSource>();
+            if (source == null) source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            source.ignoreListenerPause = true;
+
+            source.PlayOneShot(clip, volume * GameAudio.GetVolume(AudioCategory.Sfx));
+        }
 
         private void EndGame(GameObject canvas, string result)
         {

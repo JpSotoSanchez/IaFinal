@@ -1,4 +1,5 @@
 using System;
+using LethalFactory.Audio;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -26,6 +27,11 @@ namespace LethalFactory.Player
         [Header("Muerte")]
         [SerializeField] private bool unlockCursorOnDeath = true;
 
+        [Header("Sonidos (categoría Efectos)")]
+        [Tooltip("Suena cada vez que el jugador recibe daño")]
+        [SerializeField] private AudioClip hitSound;
+        [SerializeField, Range(0f, 1f)] private float hitVolume = 1f;
+
         public event Action<int, int> HealthChanged;
         public event Action<int> Damaged;
         public event Action Died;
@@ -35,6 +41,7 @@ namespace LethalFactory.Player
         private PlayerNoise _noise;
         private PlayerTools _tools;
         private Animator _animator;
+        private AudioSource _audio;
         private int _health;
 
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
@@ -116,6 +123,7 @@ namespace LethalFactory.Player
             if (IsDead || amount <= 0) return;
 
             _health = Mathf.Max(0, _health - amount);
+            PlayHitSound();
             Damaged?.Invoke(amount);
             HealthChanged?.Invoke(_health, maxHealth);
 
@@ -155,6 +163,21 @@ namespace LethalFactory.Player
 
             Debug.Log("[PlayerCharacter] El jugador murió", this);
             Died?.Invoke();
+        }
+
+        // Sonido 2D: es "tu" golpe, se oye igual en ambos oídos. Es solo audio, no atrae enemigos.
+        private void PlayHitSound()
+        {
+            if (hitSound == null) return;
+
+            if (_audio == null)
+            {
+                _audio = gameObject.AddComponent<AudioSource>();
+                _audio.playOnAwake = false;
+                _audio.spatialBlend = 0f;
+            }
+
+            _audio.PlayOneShot(hitSound, hitVolume * GameAudio.GetVolume(AudioCategory.Sfx));
         }
 
         // Activa / desactiva los controles del jugador (pausa, fin de partida).

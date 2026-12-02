@@ -187,6 +187,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   unlockCursorOnDeath: 1
+  hitSound: {fileID: 8300000, guid: c428fd7b4ce36c14baa0163761a32ebd, type: 3}
+  hitVolume: 1
 --- !u!114 &2322893789408028083
 MonoBehaviour:
   m_ObjectHideFlags: 0
