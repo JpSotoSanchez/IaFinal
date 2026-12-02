@@ -1,21 +1,32 @@
 using LethalFactory;
+using LethalFactory.Audio;
 using LethalFactory.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 /// <summary>
-/// Menú de pausa: ESC abre/cierra, slider de volumen global (guardado en PlayerPrefs),
+/// Menú de pausa: ESC abre/cierra, sliders de volumen de Música y Efectos (guardados en PlayerPrefs),
 /// botones de Reanudar, Menú principal y Salir del juego.
 /// Debe existir UNA sola instancia en la escena.
 /// </summary>
 public class PauseMenuManager : MonoBehaviour {
     [Header("UI")]
     [SerializeField] private GameObject pausePanel;
-    [SerializeField] private Slider volumeSlider;
-    [Tooltip("Texto opcional que muestra el volumen en porcentaje")]
-    [SerializeField] private TextMeshProUGUI volumeValueText;
+
+    [Header("Volumen")]
+    [FormerlySerializedAs("volumeSlider")]
+    [SerializeField] private Slider musicSlider;
+    [Tooltip("Texto opcional que muestra el volumen de la música en porcentaje")]
+    [FormerlySerializedAs("volumeValueText")]
+    [SerializeField] private TextMeshProUGUI musicValueText;
+    [SerializeField] private Slider sfxSlider;
+    [Tooltip("Texto opcional que muestra el volumen de los efectos en porcentaje")]
+    [SerializeField] private TextMeshProUGUI sfxValueText;
+
+    [Header("Otros")]
     [Tooltip("Mensaje del HUD que se oculta mientras el juego está en pausa (opcional)")]
     [SerializeField] private TextMeshProUGUI messageText;
 
@@ -28,7 +39,6 @@ public class PauseMenuManager : MonoBehaviour {
 
     public static bool IsPaused { get; private set; }
 
-    private const string VOLUME_KEY = "GlobalVolume";
     private bool _messageWasEnabled;
 
     private void Awake() {
@@ -39,20 +49,28 @@ public class PauseMenuManager : MonoBehaviour {
     }
 
     private void Start() {
-        float savedVolume = PlayerPrefs.GetFloat(VOLUME_KEY, 1f);
-        AudioListener.volume = savedVolume;
+        // Antes había un solo volumen global en AudioListener.volume; ahora va por categoría.
+        AudioListener.volume = 1f;
 
-        if (volumeSlider != null) {
-            volumeSlider.minValue = 0f;
-            volumeSlider.maxValue = 1f;
-            volumeSlider.SetValueWithoutNotify(savedVolume);
-            volumeSlider.onValueChanged.AddListener(SetGlobalVolume);
-        }
-        UpdateVolumeLabel(savedVolume);
+        SetupSlider(musicSlider, AudioCategory.Music, musicValueText, SetMusicVolume);
+        SetupSlider(sfxSlider, AudioCategory.Sfx, sfxValueText, SetSfxVolume);
+    }
+
+    private static void SetupSlider(Slider slider, AudioCategory category, TextMeshProUGUI label,
+                                    UnityEngine.Events.UnityAction<float> onChanged) {
+        float value = GameAudio.GetVolume(category);
+        UpdateVolumeLabel(label, value);
+        if (slider == null) return;
+
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.SetValueWithoutNotify(value);
+        slider.onValueChanged.AddListener(onChanged);
     }
 
     private void OnDestroy() {
-        if (volumeSlider != null) volumeSlider.onValueChanged.RemoveListener(SetGlobalVolume);
+        if (musicSlider != null) musicSlider.onValueChanged.RemoveListener(SetMusicVolume);
+        if (sfxSlider != null) sfxSlider.onValueChanged.RemoveListener(SetSfxVolume);
 
         // Si se cambia de escena estando en pausa, no dejar el juego congelado.
         if (IsPaused) {
@@ -106,15 +124,18 @@ public class PauseMenuManager : MonoBehaviour {
         Cursor.visible = false;
     }
 
-    public void SetGlobalVolume(float value) {
-        AudioListener.volume = value;
-        PlayerPrefs.SetFloat(VOLUME_KEY, value);
-        PlayerPrefs.Save();
-        UpdateVolumeLabel(value);
+    public void SetMusicVolume(float value) {
+        GameAudio.SetVolume(AudioCategory.Music, value);
+        UpdateVolumeLabel(musicValueText, value);
     }
 
-    private void UpdateVolumeLabel(float value) {
-        if (volumeValueText != null) volumeValueText.text = Mathf.RoundToInt(value * 100f) + "%";
+    public void SetSfxVolume(float value) {
+        GameAudio.SetVolume(AudioCategory.Sfx, value);
+        UpdateVolumeLabel(sfxValueText, value);
+    }
+
+    private static void UpdateVolumeLabel(TextMeshProUGUI label, float value) {
+        if (label != null) label.text = Mathf.RoundToInt(value * 100f) + "%";
     }
 
     public void ReturnToMainMenu() {

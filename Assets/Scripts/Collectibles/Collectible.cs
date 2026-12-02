@@ -1,4 +1,5 @@
 using System;
+using LethalFactory.Audio;
 using LethalFactory.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -76,8 +77,7 @@ namespace LethalFactory.Collectibles
 
         private void Collect()
         {
-            if (pickupSound != null)
-                AudioSource.PlayClipAtPoint(pickupSound, transform.position, pickupVolume);
+            GameAudio.PlaySfx(pickupSound, transform.position, pickupVolume);
 
             AnyCollected?.Invoke(this);
             Destroy(gameObject);
