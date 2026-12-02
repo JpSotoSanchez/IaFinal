@@ -2283,7 +2283,7 @@ GameObject:
   - component: {fileID: 284486783}
   - component: {fileID: 284486782}
   m_Layer: 0
-  m_Name: Enemigo4
+  m_Name: Escopetero
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2318,7 +2318,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb0636b25810258f8bb00fad87573f44, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemigo4Controller
-  player: {fileID: 0}
+  player: {fileID: 1058165473}
   checkpoints: []
   patrolSpeed: 2
   patrolRadius: 15
@@ -5861,7 +5861,7 @@ GameObject:
   - component: {fileID: 762714038}
   - component: {fileID: 762714037}
   m_Layer: 0
-  m_Name: Enemigo3
+  m_Name: YoTeOigo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5895,7 +5895,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58182882389d76b38b0788592c3d2eb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemigo3Controller
-  player: {fileID: 0}
+  player: {fileID: 1058165473}
   checkpoints: []
   patrolSpeed: 1.5
   patrolRadius: 15
@@ -5910,7 +5910,7 @@ MonoBehaviour:
   canHear: 1
   canBeAlerted: 1
   attackDistance: 2.5
-  health: 5
+  health: 7
   invulnerable: 0
   canBeStunned: 1
   stateName: 0
@@ -13455,6 +13455,34 @@ PrefabInstance:
       propertyPath: aimOrigin
       value: 
       objectReference: {fileID: 666492309}
+    - target: {fileID: 4193534839570000904, guid: f2b1b0e1d599b29459093c2354198a28, type: 3}
+      propertyPath: stunRange
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4193534839570000904, guid: f2b1b0e1d599b29459093c2354198a28, type: 3}
+      propertyPath: shovelRange
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4193534839570000904, guid: f2b1b0e1d599b29459093c2354198a28, type: 3}
+      propertyPath: dropCooldown
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4193534839570000904, guid: f2b1b0e1d599b29459093c2354198a28, type: 3}
+      propertyPath: stunCooldown
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4193534839570000904, guid: f2b1b0e1d599b29459093c2354198a28, type: 3}
+      propertyPath: stunDuration
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4193534839570000904, guid: f2b1b0e1d599b29459093c2354198a28, type: 3}
+      propertyPath: aimFromCamera
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4193534839570000904, guid: f2b1b0e1d599b29459093c2354198a28, type: 3}
+      propertyPath: shovelCooldown
+      value: 0.75
+      objectReference: {fileID: 0}
     - target: {fileID: 5293533831280765191, guid: f2b1b0e1d599b29459093c2354198a28, type: 3}
       propertyPath: m_Name
       value: Player_Hazmat
@@ -14160,7 +14188,7 @@ GameObject:
   - component: {fileID: 1161543925}
   - component: {fileID: 1161543924}
   m_Layer: 0
-  m_Name: Enemigo5
+  m_Name: Embestidor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14195,7 +14223,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2354143d53180a59bbec4ba44df6a4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemigo5Controller
-  player: {fileID: 0}
+  player: {fileID: 1058165473}
   checkpoints: []
   patrolSpeed: 2.5
   patrolRadius: 15
@@ -14210,7 +14238,7 @@ MonoBehaviour:
   canHear: 0
   canBeAlerted: 0
   attackDistance: 2
-  health: 5
+  health: 6
   invulnerable: 0
   canBeStunned: 1
   stateName: 0
@@ -16312,7 +16340,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 974663530122426014, guid: 0a28273b9a5ab914e86e17c0047b0a31, type: 3}
       propertyPath: m_Name
-      value: Monster_RamStalker
+      value: Acechador
       objectReference: {fileID: 0}
     - target: {fileID: 974663530122426014, guid: 0a28273b9a5ab914e86e17c0047b0a31, type: 3}
       propertyPath: m_IsActive
@@ -16386,7 +16414,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30d800395200b33b7b46957851c0b63f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemigo1Controller
-  player: {fileID: 0}
+  player: {fileID: 1058165473}
   checkpoints: []
   patrolSpeed: 2
   patrolRadius: 15
@@ -16401,7 +16429,7 @@ MonoBehaviour:
   canHear: 0
   canBeAlerted: 1
   attackDistance: 1.8
-  health: 5
+  health: 7
   invulnerable: 0
   canBeStunned: 1
   stateName: 0
@@ -19196,7 +19224,7 @@ GameObject:
   - component: {fileID: 1783209127}
   - component: {fileID: 1783209126}
   m_Layer: 0
-  m_Name: Enemigo2
+  m_Name: NoMeVeas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19230,7 +19258,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1485e7b8b81798f9986c129cc55e2600, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemigo2Controller
-  player: {fileID: 0}
+  player: {fileID: 1058165473}
   checkpoints: []
   patrolSpeed: 1.5
   patrolRadius: 15
@@ -19245,7 +19273,7 @@ MonoBehaviour:
   canHear: 0
   canBeAlerted: 1
   attackDistance: 1.8
-  health: 5
+  health: 6
   invulnerable: 0
   canBeStunned: 1
   stateName: 0

@@ -4045,8 +4045,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuCanvasFunctions
   tutorialPanel: {fileID: 763642004}
   creditsPanel: {fileID: 2072553968}
-  gameSceneName: AbandonedFactory
-  fadeTime: 0.2
+  gameSceneName: SceneEnemies
+  fadeTime: 0.25
 --- !u!1001 &754570946
 PrefabInstance:
   m_ObjectHideFlags: 0

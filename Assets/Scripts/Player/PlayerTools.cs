@@ -8,6 +8,7 @@ namespace LethalFactory.Player
     {
         [Header("Referencias")]
         [Tooltip("Desde dónde se apunta. Si se deja vacío se usa la Camera hija")]
+        [SerializeField] private bool aimFromCamera = true;
         [SerializeField] private Transform aimOrigin;
         [SerializeField] private LayerMask hitMask = ~0;
 
@@ -40,11 +41,12 @@ namespace LethalFactory.Player
         {
             _noise = GetComponent<PlayerNoise>();
 
-            if (aimOrigin == null)
-            {
-                Camera cam = GetComponentInChildren<Camera>();
-                aimOrigin = cam != null ? cam.transform : transform;
-            }
+            // Se apunta desde la cámara para que el rayo salga del centro de la pantalla (la mira)
+            // y siga el movimiento vertical del mouse. Un hueso del modelo (p. ej. "Aim Pivot")
+            // no sirve: no rota con la cámara y se mueve con las animaciones.
+            Camera cam = GetComponentInChildren<Camera>();
+            if (aimFromCamera && cam != null) aimOrigin = cam.transform;
+            else if (aimOrigin == null) aimOrigin = cam != null ? cam.transform : transform;
         }
 
         private void Update()
@@ -135,6 +137,9 @@ namespace LethalFactory.Player
         // si es una pared u otra cosa regresa null.
         private EnemyController RaycastEnemy(float range)
         {
+            // Visible en la vista Scene durante 1 s: sirve para comprobar hacia dónde sale el rayo.
+            Debug.DrawRay(aimOrigin.position, aimOrigin.forward * range, Color.magenta, 1f);
+
             int count = Physics.RaycastNonAlloc(aimOrigin.position, aimOrigin.forward, _hits, range,
                                                 hitMask, QueryTriggerInteraction.Ignore);
 
