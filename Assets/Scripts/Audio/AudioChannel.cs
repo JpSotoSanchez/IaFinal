@@ -14,6 +14,16 @@ namespace LethalFactory.Audio
         private AudioSource _source;
         private float _baseVolume;
 
+        public AudioCategory Category
+        {
+            get => category;
+            set
+            {
+                category = value;
+                if (_source != null) Apply();
+            }
+        }
+
         private void Awake()
         {
             _source = GetComponent<AudioSource>();

@@ -161,6 +161,12 @@ MonoBehaviour:
   stunCooldown: 3
   dropNoiseRadius: 20
   dropCooldown: 1
+  shovelHitSound: {fileID: 8300000, guid: e1ef921b503ea06488802f08a2ae80bf, type: 3}
+  shovelMissSound: {fileID: 8300000, guid: 694ed2fe563a7dc4c8b292640b23998b, type: 3}
+  stunSound: {fileID: 8300000, guid: aeb8b1a2cb6b8f941b33ab37731cdc0b, type: 3}
+  toolsVolume: 1
+  shovelNoiseRadius: 10
+  stunNoiseRadius: 15
 --- !u!114 &6535530642282883686
 MonoBehaviour:
   m_ObjectHideFlags: 0

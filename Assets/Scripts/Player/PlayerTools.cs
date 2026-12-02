@@ -1,4 +1,5 @@
 using System;
+using LethalFactory.Audio;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -25,6 +26,16 @@ namespace LethalFactory.Player
         [Header("Tirar objeto")]
         [SerializeField] private float dropNoiseRadius = 20f;
         [SerializeField] private float dropCooldown = 1f;
+
+        [Header("Sonidos (categoría Efectos)")]
+        [SerializeField] private AudioClip shovelHitSound;
+        [SerializeField] private AudioClip shovelMissSound;
+        [SerializeField] private AudioClip stunSound;
+        [SerializeField, Range(0f, 1f)] private float toolsVolume = 1f;
+
+        [Header("Ruido que atrae enemigos (0 = sin ruido)")]
+        [SerializeField] private float shovelNoiseRadius = 10f;
+        [SerializeField] private float stunNoiseRadius = 15f;
 
         public event Action<string> Feedback;
 
@@ -83,7 +94,12 @@ namespace LethalFactory.Player
             _nextShovelTime = Time.time + shovelCooldown;
 
             EnemyController enemy = RaycastEnemy(shovelRange);
-            if (enemy == null || enemy.IsDead)
+            bool hits = enemy != null && !enemy.IsDead;
+
+            PlaySound(hits ? shovelHitSound : shovelMissSound);
+            MakeNoise(shovelNoiseRadius);
+
+            if (!hits)
             {
                 Send("Golpe de pala al aire");
                 return;
@@ -101,6 +117,10 @@ namespace LethalFactory.Player
                 return;
             }
             _nextStunTime = Time.time + stunCooldown;
+
+            // Suena y hace ruido al disparar, le dé o no a algo
+            PlaySound(stunSound);
+            MakeNoise(stunNoiseRadius);
 
             EnemyController enemy = RaycastEnemy(stunRange);
             if (enemy == null || enemy.IsDead)
@@ -124,9 +144,21 @@ namespace LethalFactory.Player
             if (Time.time < _nextDropTime) return;
             _nextDropTime = Time.time + dropCooldown;
 
-            if (_noise != null) _noise.EmitNoise(dropNoiseRadius);
-            else NoiseSystem.Emit(transform.position, dropNoiseRadius);
+            MakeNoise(dropNoiseRadius);
             Send("Tiraste un objeto (ruido)");
+        }
+
+        private void PlaySound(AudioClip clip)
+        {
+            GameAudio.PlaySfx(clip, aimOrigin.position, toolsVolume);
+        }
+
+        // Ruido para la IA: los enemigos que lo "escuchan" van hacia el jugador
+        private void MakeNoise(float radius)
+        {
+            if (radius <= 0f) return;
+            if (_noise != null) _noise.EmitNoise(radius);
+            else NoiseSystem.Emit(transform.position, radius);
         }
 
         // ------------------------------------------------------------------

@@ -70,8 +70,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8dc78935578ec7489256c8be15de907, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LethalFactory.Collectibles.Collectible
-  pickupSound: {fileID: 0}
+  displayName: Chatarra
+  pickupSound: {fileID: 8300000, guid: 8d63f712daf86eb40a25b731dddc329f, type: 3}
   pickupVolume: 0.8
+  pickupRadius: 1.5
+  idleSound: {fileID: 8300000, guid: f7e59213f944e604385708112e1836d4, type: 3}
+  idleVolume: 0.5
+  idleMinDistance: 1
+  idleMaxDistance: 10
 --- !u!1 &5672780784847821891
 GameObject:
   m_ObjectHideFlags: 0

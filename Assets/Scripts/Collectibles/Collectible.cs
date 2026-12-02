@@ -17,6 +17,14 @@ namespace LethalFactory.Collectibles
         [Tooltip("Distancia (en metros) desde la que se puede recoger. Se ve como esfera verde al seleccionarlo")]
         [SerializeField, Min(0.1f)] private float pickupRadius = 1.5f;
 
+        [Header("Sonido de glitch en bucle (solo lo oye el jugador, no atrae enemigos)")]
+        [SerializeField] private AudioClip idleSound;
+        [SerializeField, Range(0f, 1f)] private float idleVolume = 0.5f;
+        [Tooltip("A esta distancia o menos se oye a todo volumen")]
+        [SerializeField] private float idleMinDistance = 1f;
+        [Tooltip("Más lejos de esta distancia ya no se oye")]
+        [SerializeField] private float idleMaxDistance = 10f;
+
         private PlayerCharacter _playerInRange;
         private SphereCollider _pickupTrigger;
 
@@ -34,6 +42,33 @@ namespace LethalFactory.Collectibles
             _pickupTrigger = gameObject.AddComponent<SphereCollider>();
             _pickupTrigger.isTrigger = true;
             ApplyRadius();
+
+            SetupIdleSound();
+        }
+
+        // Sonido 3D en bucle: se oye más fuerte al acercarse, ayuda a encontrar el objeto.
+        // Es solo audio: no llama a NoiseSystem, así que los enemigos no reaccionan.
+        private void SetupIdleSound()
+        {
+            if (idleSound == null) return;
+
+            AudioSource source = gameObject.AddComponent<AudioSource>();
+            source.clip = idleSound;
+            source.loop = true;
+            source.playOnAwake = false;
+            source.volume = idleVolume;
+            source.spatialBlend = 1f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = idleMinDistance;
+            source.maxDistance = idleMaxDistance;
+
+            // Se agrega después de fijar el volumen: AudioChannel lo toma como volumen base
+            AudioChannel channel = gameObject.AddComponent<AudioChannel>();
+            channel.Category = AudioCategory.Sfx;
+
+            // Empieza en un punto al azar para que varios coleccionables no suenen sincronizados
+            source.time = UnityEngine.Random.Range(0f, idleSound.length);
+            source.Play();
         }
 
         private void OnValidate()
